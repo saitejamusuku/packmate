@@ -30,7 +30,7 @@ class UserModel {
     this.myOfferIds = const [],
     this.requestedOfferIds = const [],
     this.chatRoomIds = const [],
-  }) : companyName = email.split("@")[1];
+  }) : companyName = 'default';
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
@@ -39,10 +39,18 @@ class UserModel {
         lastName: json['lastName'],
         profileImage: json['profileImage'],
         createdAt: DateTime.parse(json['createdAt']),
-        vehicle: json['vehicle'] != null ? VehicleModel.fromJson(json['vehicle']) : null,
-        myOfferIds: json['myOfferIds'] != null ? List<String>.from(json['myOfferIds']) : [],
-        requestedOfferIds: json['requestedOfferIds'] != null ? List<String>.from(json['requestedOfferIds']) : [],
-        chatRoomIds: json['chatRoomIds'] != null ? List<String>.from(json['chatRoomIds']) : []);
+        vehicle: json['vehicle'] != null
+            ? VehicleModel.fromJson(json['vehicle'])
+            : null,
+        myOfferIds: json['myOfferIds'] != null
+            ? List<String>.from(json['myOfferIds'])
+            : [],
+        requestedOfferIds: json['requestedOfferIds'] != null
+            ? List<String>.from(json['requestedOfferIds'])
+            : [],
+        chatRoomIds: json['chatRoomIds'] != null
+            ? List<String>.from(json['chatRoomIds'])
+            : []);
   }
 
   Map<String, dynamic> toJson() => {
@@ -69,7 +77,8 @@ class UserModel {
   String messageChannelId() => '$email-channel';
 
   //#region User Intents
-  Future<String?> createRideOffer(UserState userState, RideOfferModel offer) async {
+  Future<String?> createRideOffer(
+      UserState userState, RideOfferModel offer) async {
     final err = await FirebaseFunctions.saveRideOfferByUser(this, offer);
     if (err == null) {
       myOfferIds.add(offer.id);
@@ -113,7 +122,8 @@ class UserModel {
     }
   }
 
-  Future<String?> requestRide(UserState userState, RideOfferModel rideOffer) async {
+  Future<String?> requestRide(
+      UserState userState, RideOfferModel rideOffer) async {
     final err = await FirebaseFunctions.requestRideByRideOffer(this, rideOffer);
     if (err == null) {
       requestedOfferIds.add(rideOffer.id);
@@ -124,8 +134,10 @@ class UserModel {
     }
   }
 
-  Future<String?> withdrawRequestRide(UserState userState, String rideOfferId) async {
-    final err = await FirebaseFunctions.removeRideRequestByRideOfferId(this, rideOfferId);
+  Future<String?> withdrawRequestRide(
+      UserState userState, String rideOfferId) async {
+    final err = await FirebaseFunctions.removeRideRequestByRideOfferId(
+        this, rideOfferId);
     if (err == null) {
       requestedOfferIds.remove(rideOfferId);
       userState.setCurrentUser(this);
@@ -135,17 +147,20 @@ class UserModel {
     }
   }
 
-  Future<types.Room?> requestChatWithUser(UserState userState, UserModel otherUser) async {
+  Future<types.Room?> requestChatWithUser(
+      UserState userState, UserModel otherUser) async {
     try {
       String? roomId = Utils.getRoomIdByTwoUser(email, otherUser.email);
       if (!chatRoomIds.contains(roomId)) {
-        roomId = await FirebaseFunctions.requestChatWithUser(userState, this, otherUser);
+        roomId = await FirebaseFunctions.requestChatWithUser(
+            userState, this, otherUser);
       }
       if (roomId != null) {
         if (!chatRoomIds.contains(roomId)) {
           chatRoomIds.add(roomId);
         }
-        return await userState.getStoredChatRoomByRoomId(roomId, forceUpdate: true);
+        return await userState.getStoredChatRoomByRoomId(roomId,
+            forceUpdate: true);
       } else {
         return null;
       }

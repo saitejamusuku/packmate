@@ -1,3 +1,4 @@
+
 import 'package:corider/models/types/requested_offer_status.dart';
 import 'package:corider/providers/user_state.dart';
 import 'package:corider/screens/ride/exploreRides/ride_offer_detail_screen.dart';

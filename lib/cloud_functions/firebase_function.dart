@@ -15,8 +15,8 @@ import 'package:flutter_login/flutter_login.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 class FirebaseFunctions {
-  static Future<String?> changeRideRequestStatusWithUserId(
-      UserModel user, String rideOfferId, String userId, RequestedOfferStatus status) async {
+  static Future<String?> changeRideRequestStatusWithUserId(UserModel user,
+      String rideOfferId, String userId, RequestedOfferStatus status) async {
     try {
       final rideOfferRef = FirebaseFirestore.instance
           .collection("companies")
@@ -52,7 +52,8 @@ class FirebaseFunctions {
     return null;
   }
 
-  static Future<String?> requestChatWithUser(UserState userState, UserModel user, UserModel otherUser) async {
+  static Future<String?> requestChatWithUser(
+      UserState userState, UserModel user, UserModel otherUser) async {
     String? chatRoomId;
     try {
       final potentialChatRoom = types.Room(
@@ -72,7 +73,10 @@ class FirebaseFunctions {
         FirebaseFirestore.instance.collection("users").doc(user.email).update({
           'chatRoomIds': FieldValue.arrayUnion([potentialChatRoom.id])
         }),
-        FirebaseFirestore.instance.collection("users").doc(otherUser.email).update({
+        FirebaseFirestore.instance
+            .collection("users")
+            .doc(otherUser.email)
+            .update({
           'chatRoomIds': FieldValue.arrayUnion([potentialChatRoom.id])
         })
       ]);
@@ -83,7 +87,8 @@ class FirebaseFunctions {
     return chatRoomId;
   }
 
-  static Future<types.Room?> fetchChatRoom(UserState userState, UserModel currentUser, String roomId) async {
+  static Future<types.Room?> fetchChatRoom(
+      UserState userState, UserModel currentUser, String roomId) async {
     types.Room? chatRoom;
     try {
       final chatRoomDoc = await FirebaseFirestore.instance
@@ -104,15 +109,19 @@ class FirebaseFunctions {
             .get();
         if (messagesSnapshot.docs.isNotEmpty) {
           List<types.Message> lastMessages = List<types.Message>.from(
-              messagesSnapshot.docs.map((messageDoc) => types.Message.fromJson(messageDoc.data())));
+              messagesSnapshot.docs.map(
+                  (messageDoc) => types.Message.fromJson(messageDoc.data())));
           await Future.forEach(lastMessages.asMap().entries, (entry) async {
             final index = entry.key;
             final message = entry.value;
 
-            final getUser = await userState.getStoredUserByEmail(message.author.id);
+            final getUser =
+                await userState.getStoredUserByEmail(message.author.id);
             lastMessages[index] = message.copyWith(
                 author: getUser?.toChatUser(),
-                status: getUser?.email == currentUser.email ? types.Status.sent : types.Status.seen);
+                status: getUser?.email == currentUser.email
+                    ? types.Status.sent
+                    : types.Status.seen);
           });
 
           chatRoom = chatRoom.copyWith(
@@ -121,8 +130,10 @@ class FirebaseFunctions {
         }
 
         if (chatRoom.type == types.RoomType.direct) {
-          final otherUser = chatRoom.users.firstWhere((user) => user.id != currentUser.email);
-          final getOtherUser = await userState.getStoredUserByEmail(otherUser.id);
+          final otherUser =
+              chatRoom.users.firstWhere((user) => user.id != currentUser.email);
+          final getOtherUser =
+              await userState.getStoredUserByEmail(otherUser.id);
           chatRoom = chatRoom.copyWith(
             imageUrl: getOtherUser?.profileImage,
             name: getOtherUser?.fullName ?? otherUser.id,
@@ -145,7 +156,8 @@ class FirebaseFunctions {
     return chatRoom;
   }
 
-  static Future<List<types.Room>> fetchAllChatRooms(UserState userState, UserModel user) async {
+  static Future<List<types.Room>> fetchAllChatRooms(
+      UserState userState, UserModel user) async {
     List<types.Room> chatRooms = [];
     try {
       await Future.wait(user.chatRoomIds.map((chatRoomId) async {
@@ -160,7 +172,8 @@ class FirebaseFunctions {
     return chatRooms;
   }
 
-  static Future<RideOfferModel?> fetchRideOfferById(UserModel user, String offerId) async {
+  static Future<RideOfferModel?> fetchRideOfferById(
+      UserModel user, String offerId) async {
     try {
       final offerDoc = await FirebaseFirestore.instance
           .collection("companies")
@@ -181,7 +194,8 @@ class FirebaseFunctions {
     }
   }
 
-  static Future<List<RideOfferModel>> fetchUserOffersbyUser(UserModel user) async {
+  static Future<List<RideOfferModel>> fetchUserOffersbyUser(
+      UserModel user) async {
     try {
       final offersCollection = FirebaseFirestore.instance
           .collection("companies")
@@ -192,7 +206,9 @@ class FirebaseFunctions {
       final offersSnapshot = await offersCollection.get();
 
       if (offersSnapshot.docs.isNotEmpty) {
-        final offers = offersSnapshot.docs.map((offer) => RideOfferModel.fromJson(offer.data())).toList();
+        final offers = offersSnapshot.docs
+            .map((offer) => RideOfferModel.fromJson(offer.data()))
+            .toList();
         return offers;
       } else {
         return [];
@@ -206,7 +222,8 @@ class FirebaseFunctions {
   static Future<String?> getProfileImageUrlByUser(UserModel user) async {
     try {
       final storage = firebase_storage.FirebaseStorage.instance;
-      final storageRef = storage.ref().child('profile_images/${user.email}.jpg');
+      final storageRef =
+          storage.ref().child('profile_images/${user.email}.jpg');
       return await storageRef.getDownloadURL();
     } catch (e) {
       debugPrint(e.toString());
@@ -214,10 +231,12 @@ class FirebaseFunctions {
     }
   }
 
-  static Future<String?> uploadProfileImageByUser(UserModel user, File imageFile) async {
+  static Future<String?> uploadProfileImageByUser(
+      UserModel user, File imageFile) async {
     try {
       final storage = firebase_storage.FirebaseStorage.instance;
-      final storageRef = storage.ref().child('profile_images/${user.email}.jpg');
+      final storageRef =
+          storage.ref().child('profile_images/${user.email}.jpg');
       // Upload the image file to Firebase Storage
       await storageRef.putFile(imageFile);
       return null;
@@ -226,18 +245,21 @@ class FirebaseFunctions {
     }
   }
 
-  static Future<String?> saveProfileImageByUser(UserModel user, String profileImageUrl) async {
+  static Future<String?> saveProfileImageByUser(
+      UserModel user, String profileImageUrl) async {
     try {
-      await FirebaseFirestore.instance.collection('users').doc(user.email).update({
+      await FirebaseFirestore.instance.collection('users').doc(user.email).set({
         'profileImage': profileImageUrl,
-      });
+      }, SetOptions(merge: true));
       return null;
     } catch (e) {
+      debugPrint('Error saving profile image: $e');
       return e.toString();
     }
   }
 
-  static Future<String?> saveRideOfferByUser(UserModel user, RideOfferModel offer) async {
+  static Future<String?> saveRideOfferByUser(
+      UserModel user, RideOfferModel offer) async {
     try {
       await FirebaseFirestore.instance
           .collection('companies')
@@ -245,16 +267,21 @@ class FirebaseFunctions {
           .collection('rideOffers')
           .doc(offer.id)
           .set(offer.toJson());
-      await FirebaseFirestore.instance.collection('users').doc(user.email).update({
+      await FirebaseFirestore.instance.collection('users').doc(user.email).set({
         'myOfferIds': FieldValue.arrayUnion([offer.id]),
-      });
+      }, SetOptions(merge: true));
       return null;
     } on FirebaseException catch (e) {
+      debugPrint('Error saving ride offer: ${e.message}');
       return e.message;
+    } catch (e) {
+      debugPrint('Error saving ride offer: $e');
+      return e.toString();
     }
   }
 
-  static Future<String?> requestRideByRideOffer(UserModel user, RideOfferModel rideOffer) async {
+  static Future<String?> requestRideByRideOffer(
+      UserModel user, RideOfferModel rideOffer) async {
     try {
       await FirebaseFirestore.instance
           .collection('companies')
@@ -264,9 +291,9 @@ class FirebaseFunctions {
           .set({
         'requestedUserIds': {user.email: RequestedOfferStatus.PENDING.index},
       }, SetOptions(merge: true));
-      await FirebaseFirestore.instance.collection('users').doc(user.email).update({
+      await FirebaseFirestore.instance.collection('users').doc(user.email).set({
         'requestedOfferIds': FieldValue.arrayUnion([rideOffer.id]),
-      });
+      }, SetOptions(merge: true));
       // notify driver
       await FirebaseFirestore.instance
           .collection('companies')
@@ -286,11 +313,15 @@ class FirebaseFunctions {
     }
   }
 
-  static Future<String?> removeRideRequestByRideOfferId(UserModel user, String rideOfferId) async {
+  static Future<String?> removeRideRequestByRideOfferId(
+      UserModel user, String rideOfferId) async {
     try {
       // Order is critical here
       // Because rideOffer might be deleted before user removes request
-      await FirebaseFirestore.instance.collection('users').doc(user.email).update({
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.email)
+          .update({
         'requestedOfferIds': FieldValue.arrayRemove([rideOfferId]),
       });
       await FirebaseFirestore.instance
@@ -310,21 +341,29 @@ class FirebaseFunctions {
   static Future<String?> deleteVehicleByUser(UserModel user) async {
     try {
       user.vehicle = null;
-      await FirebaseFirestore.instance.collection('users').doc(user.email).update({'vehicle': FieldValue.delete()});
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.email)
+          .update({'vehicle': FieldValue.delete()});
       return null;
     } catch (e) {
       return e.toString();
     }
   }
 
-  static Future<String?> saveVehicleByUser(UserModel user, VehicleModel vehicle) async {
+  static Future<String?> saveVehicleByUser(
+      UserModel user, VehicleModel vehicle) async {
     try {
-      await FirebaseFirestore.instance.collection('users').doc(user.email).update({
+      await FirebaseFirestore.instance.collection('users').doc(user.email).set({
         'vehicle': vehicle.toJson(),
-      });
+      }, SetOptions(merge: true));
       return null;
     } on FirebaseException catch (e) {
+      debugPrint('Error saving vehicle: ${e.message}');
       return e.message;
+    } catch (e) {
+      debugPrint('Error saving vehicle: $e');
+      return e.toString();
     }
   }
 
@@ -351,13 +390,19 @@ class FirebaseFunctions {
     }
   }
 
-  static Future<String?> deleteUserRideOfferByOfferId(UserModel user, String offerId) async {
+  static Future<String?> deleteUserRideOfferByOfferId(
+      UserModel user, String offerId) async {
     try {
-      final offersCollection =
-          FirebaseFirestore.instance.collection("companies").doc(user.companyName).collection("rideOffers");
+      final offersCollection = FirebaseFirestore.instance
+          .collection("companies")
+          .doc(user.companyName)
+          .collection("rideOffers");
       offersCollection.doc(offerId).delete();
 
-      await FirebaseFirestore.instance.collection('users').doc(user.email).update({
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.email)
+          .update({
         'myOfferIds': FieldValue.arrayRemove([offerId]),
       });
       return null;
@@ -367,13 +412,18 @@ class FirebaseFunctions {
     }
   }
 
-  static Future<List<RideOfferModel>> fetchAllOffersbyUser(UserModel user) async {
+  static Future<List<RideOfferModel>> fetchAllOffersbyUser(
+      UserModel user) async {
     try {
-      final offersCollection =
-          FirebaseFirestore.instance.collection("companies").doc(user.companyName).collection("rideOffers");
+      final offersCollection = FirebaseFirestore.instance
+          .collection("companies")
+          .doc(user.companyName)
+          .collection("rideOffers");
 
       final offersSnapshot = await offersCollection.get();
-      final offers = offersSnapshot.docs.map((e) => RideOfferModel.fromJson(e.data())).toList();
+      final offers = offersSnapshot.docs
+          .map((e) => RideOfferModel.fromJson(e.data()))
+          .toList();
 
       return offers;
     } catch (e) {
@@ -452,7 +502,8 @@ class FirebaseFunctions {
     debugPrint('Signup Name: ${data.name}, Password: ${data.password}');
     try {
       await Firebase.initializeApp(); // Initialize Firebase
-      UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      UserCredential userCredential =
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: data.name!,
         password: data.password!,
       );
@@ -466,11 +517,8 @@ class FirebaseFunctions {
           lastName: data.additionalSignupData!['lastName']!,
           chatRoomIds: ['default', Utils.getUserChannelId(data.name!)]);
       final userJson = user.toJson();
-      await db
-          .collection("users")
-          .doc(user.email)
-          .set(userJson)
-          .then((_) => debugPrint('DocumentSnapshot added with ID: ${user.email}'));
+      await db.collection("users").doc(user.email).set(userJson).then(
+          (_) => debugPrint('DocumentSnapshot added with ID: ${user.email}'));
 
       final types.Room notificationChannel = types.Room(
         id: user.messageChannelId(),
@@ -488,7 +536,8 @@ class FirebaseFunctions {
           .set(notificationChannelJson);
 
       // User added successfully
-      String successMessage = 'User ${userCredential.user} signed up successfully!';
+      String successMessage =
+          'User ${userCredential.user} signed up successfully!';
       debugPrint(successMessage);
       return null;
     } catch (e) {
@@ -515,31 +564,44 @@ class FirebaseFunctions {
 
   static Future<String?> deleteUserAccount(UserModel user) async {
     try {
-      await FirebaseFirestore.instance.collection('users').doc(user.email).delete();
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.email)
+          .delete();
       await FirebaseAuth.instance.currentUser!.delete();
 
       try {
         // Delete the user's profile image from Firebase Storage
         final storage = firebase_storage.FirebaseStorage.instance;
-        final storageRef = storage.ref().child('profile_images/${user.email}.jpg');
+        final storageRef =
+            storage.ref().child('profile_images/${user.email}.jpg');
         await storageRef.delete();
       } catch (e) {
         debugPrint(e.toString());
       }
 
-      final chatRoomsCollection =
-          FirebaseFirestore.instance.collection('companies').doc(user.companyName).collection('chatRooms');
-      final userChannelRoomsQuerySnapshot = await chatRoomsCollection.doc('${user.email}-channel').get();
+      final chatRoomsCollection = FirebaseFirestore.instance
+          .collection('companies')
+          .doc(user.companyName)
+          .collection('chatRooms');
+      final userChannelRoomsQuerySnapshot =
+          await chatRoomsCollection.doc('${user.email}-channel').get();
       if (userChannelRoomsQuerySnapshot.exists) {
         await userChannelRoomsQuerySnapshot.reference.delete();
       }
 
-      debugPrint('Deleting offer created by user ${user.email} from ${user.companyName}');
+      debugPrint(
+          'Deleting offer created by user ${user.email} from ${user.companyName}');
       // Delete all ride offers created by the user
-      final rideOffersCollections =
-          FirebaseFirestore.instance.collection('companies').doc(user.companyName).collection('rideOffers');
-      final rideOffersQuerySnapshot = await rideOffersCollections.where('driverId', isEqualTo: user.email).get();
-      debugPrint('Deleting ${rideOffersQuerySnapshot.docs.length} ride offers created by ${user.email}');
+      final rideOffersCollections = FirebaseFirestore.instance
+          .collection('companies')
+          .doc(user.companyName)
+          .collection('rideOffers');
+      final rideOffersQuerySnapshot = await rideOffersCollections
+          .where('driverId', isEqualTo: user.email)
+          .get();
+      debugPrint(
+          'Deleting ${rideOffersQuerySnapshot.docs.length} ride offers created by ${user.email}');
       for (final rideOfferSnapshot in rideOffersQuerySnapshot.docs) {
         await rideOfferSnapshot.reference.delete();
       }

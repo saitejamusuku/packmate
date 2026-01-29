@@ -81,6 +81,51 @@ Map<String, List<String>> makeModels = {
   ],
   'Volvo': ['S60', 'S90', 'XC40', 'XC60', 'XC90'],
   'Subaru': ['Impreza', 'Legacy', 'Forester', 'Outback', 'Crosstrek', 'Ascent'],
+  'Hyundai': [
+    'Creta',
+    'i20',
+    'i10',
+    'Verna',
+    'Elantra',
+    'Tucson',
+    'Santa Fe',
+    'Kona',
+    'Venue'
+  ],
+  'Mahindra': [
+    'XUV500',
+    'XUV700',
+    'Bolero',
+    'Scorpio',
+    'Thar',
+    'Marazzo',
+    'TUV300'
+  ],
+  'Tata': ['Nexon', 'Harrier', 'Safari', 'Punch', 'Altroz', 'Tigor', 'Hexa'],
+  'Maruti Suzuki': [
+    'Swift',
+    'Alto',
+    'Baleno',
+    'Vitara Brezza',
+    'S-Cross',
+    'Ertiga',
+    'Ciaz',
+    'XL5'
+  ],
+  'Kia': ['Seltos', 'Sonet', 'Carnival', 'EV6', 'Niro'],
+  'Skoda': ['Octavia', 'Superb', 'Rapid', 'Kushaq', 'Slavia'],
+  'Citroen': ['C5 Aircross', 'C3', 'Cactus'],
+  'MG': ['Hector', 'Astor', 'ZS EV', 'Gloster'],
+  'Nissan': ['Magnite', 'Kicks', 'Datsun Go', 'X-Trail'],
+  'Renault': ['Kiger', 'Duster', 'Lodgy'],
+  'Jeep': ['Compass', 'Meridian', 'Wrangler'],
+  'Lexus': ['LX', 'RX', 'ES', 'CT'],
+  'Porsche': ['911', 'Cayenne', 'Panamera', 'Taycan'],
+  'Jaguar': ['XF', 'XE', 'I-PACE'],
+  'Land Rover': ['Discovery', 'Range Rover', 'Evoque'],
+  'Mini': ['Cooper', 'Clubman', 'Countryman'],
+  'Fiat': ['Abarth', 'Punto'],
+  'Datsun': ['Go', 'Go Plus', 'Redi-Go'],
 };
 
 List<String> colors = [

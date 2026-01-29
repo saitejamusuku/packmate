@@ -18,6 +18,10 @@ class Place {
     this.postalCode,
   });
 
+  double? get latitude => null;
+
+  double? get longitude => null;
+
   @override
   String toString() {
     return '$streetNumber, $street, $city, $province, $postalCode';
@@ -42,7 +46,7 @@ class PlaceApiProvider {
   PlaceApiProvider(this.sessionToken);
 
   final sessionToken;
-  final apiKey = 'AIzaSyByejbYzjTBQNgfrMKi5XIj3IDotnh3rNI';
+  final apiKey = 'AIzaSyDeby3Bb48ui1EcYcFSksXDMbRtZ81PU4Q';
 
   Future<List<Suggestion>> fetchSuggestions(
       String input, String lang, String country) async {

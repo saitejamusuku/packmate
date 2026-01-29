@@ -16,7 +16,8 @@ final List<String> weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 class CreateRideOfferScreen extends StatefulWidget {
   final GlobalKey<RefreshIndicatorState>? refreshOffersIndicatorKey;
 
-  const CreateRideOfferScreen({Key? key, this.refreshOffersIndicatorKey}) : super(key: key);
+  const CreateRideOfferScreen({Key? key, this.refreshOffersIndicatorKey})
+      : super(key: key);
 
   @override
   _CreateRideOfferScreenState createState() => _CreateRideOfferScreenState();
@@ -68,10 +69,17 @@ class _CreateRideOfferScreenState extends State<CreateRideOfferScreen> {
   @override
   Widget build(BuildContext context) {
     final userState = Provider.of<UserState>(context);
-    final UserModel currentUser = userState.currentUser!;
-    setState(() {
-      vehicle = currentUser.vehicle;
-    });
+    final currentUser = userState.currentUser;
+    if (currentUser == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Create Ride Offer'),
+        ),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    // Avoid calling setState inside build; only initialize vehicle if not set.
+    vehicle = vehicle ?? currentUser.vehicle;
 
     return Scaffold(
       appBar: AppBar(
@@ -146,9 +154,12 @@ class _CreateRideOfferScreenState extends State<CreateRideOfferScreen> {
                       onPressed: () {
                         selectDriverLocation().then((selectedLocation) {
                           setState(() {
-                            driverLocationName = selectedLocation?.item1 ?? driverLocationName;
-                            driverLocation = selectedLocation?.item2 ?? driverLocation;
-                            debugPrint('Selected location: $driverLocationName, $driverLocation');
+                            driverLocationName =
+                                selectedLocation?.item1 ?? driverLocationName;
+                            driverLocation =
+                                selectedLocation?.item2 ?? driverLocation;
+                            debugPrint(
+                                'Selected location: $driverLocationName, $driverLocation');
                           });
                         });
                       },
@@ -165,9 +176,12 @@ class _CreateRideOfferScreenState extends State<CreateRideOfferScreen> {
                           onPressed: () {
                             selectDriverLocation().then((selectedLocation) {
                               setState(() {
-                                driverLocationName = selectedLocation?.item1 ?? driverLocationName;
-                                driverLocation = selectedLocation?.item2 ?? driverLocation;
-                                debugPrint('Selected location: $driverLocationName, $driverLocation');
+                                driverLocationName = selectedLocation?.item1 ??
+                                    driverLocationName;
+                                driverLocation =
+                                    selectedLocation?.item2 ?? driverLocation;
+                                debugPrint(
+                                    'Selected location: $driverLocationName, $driverLocation');
                               });
                             });
                           },
@@ -208,9 +222,11 @@ class _CreateRideOfferScreenState extends State<CreateRideOfferScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Price',
                 ),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d{0,4}(\.\d{0,2})?$')),
+                  FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d{0,4}(\.\d{0,2})?$')),
                 ],
                 onChanged: (value) {
                   setState(() {
@@ -237,7 +253,8 @@ class _CreateRideOfferScreenState extends State<CreateRideOfferScreen> {
                         setState(() {
                           isSubmitting = true;
                         });
-                        if (driverLocationName == null || driverLocation == null) {
+                        if (driverLocationName == null ||
+                            driverLocation == null) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('Please select your location'),

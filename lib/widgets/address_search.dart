@@ -28,26 +28,34 @@ class AddressSearch extends SearchDelegate<Suggestion> {
       future: query == ""
           ? null
           : apiClient.fetchSuggestions(
-              query,
-              Localizations.localeOf(context).languageCode,
-              WidgetsBinding.instance.window.locale.countryCode!),
+              query, Localizations.localeOf(context).languageCode, 'IN'),
       builder: (context, snapshot) => query == ''
           ? Container(
               padding: const EdgeInsets.all(16.0),
               child: const Text('Enter your address'),
             )
-          : snapshot.hasData
-              ? ListView.builder(
-                  itemBuilder: (context, index) => ListTile(
-                    title: Text((snapshot.data![index]).description),
-                    onTap: () {
-                      close(context, snapshot.data![index]);
-                    },
-                  ),
-                  itemCount: snapshot.data!.length,
+          : snapshot.hasError
+              ? Container(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Text('Error: ${snapshot.error}'),
                 )
-              : const Padding(
-                  padding: EdgeInsets.all(16), child: Text('Loading...')),
+              : snapshot.hasData
+                  ? snapshot.data!.isEmpty
+                      ? Container(
+                          padding: const EdgeInsets.all(16.0),
+                          child: const Text('No addresses found'),
+                        )
+                      : ListView.builder(
+                          itemBuilder: (context, index) => ListTile(
+                            title: Text((snapshot.data![index]).description),
+                            onTap: () {
+                              close(context, snapshot.data![index]);
+                            },
+                          ),
+                          itemCount: snapshot.data!.length,
+                        )
+                  : const Padding(
+                      padding: EdgeInsets.all(16), child: Text('Searching...')),
     );
   }
 

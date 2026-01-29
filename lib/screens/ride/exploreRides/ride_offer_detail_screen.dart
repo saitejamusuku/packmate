@@ -14,7 +14,11 @@ class RideOfferDetailScreen extends StatefulWidget {
   final RideOfferModel rideOffer;
   final GlobalKey? refreshOffersKey;
 
-  const RideOfferDetailScreen({Key? key, required this.userState, required this.rideOffer, this.refreshOffersKey})
+  const RideOfferDetailScreen(
+      {Key? key,
+      required this.userState,
+      required this.rideOffer,
+      this.refreshOffersKey})
       : super(key: key);
   @override
   RideOfferDetailScreenState createState() => RideOfferDetailScreenState();
@@ -30,7 +34,8 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
           widget.refreshOffersKey as GlobalKey<RefreshIndicatorState>;
       refreshOffersIndicatorKey.currentState?.show();
     } else {
-      debugPrint('widget.refreshOffersKey is not of type GlobalKey<RefreshIndicatorState>');
+      debugPrint(
+          'widget.refreshOffersKey is not of type GlobalKey<RefreshIndicatorState>');
     }
   }
 
@@ -40,12 +45,14 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
     setState(() {
       isRequesting = true;
     });
-    widget.userState.getStoredUserByEmail(widget.rideOffer.driverId).then((user) => {
-          setState(() {
-            driverUser = user;
-            isRequesting = false;
-          })
-        });
+    widget.userState
+        .getStoredUserByEmail(widget.rideOffer.driverId)
+        .then((user) => {
+              setState(() {
+                driverUser = user as UserModel?;
+                isRequesting = false;
+              })
+            });
   }
 
   @override
@@ -121,7 +128,8 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                   ),
                   const SizedBox(height: 8.0),
                   Column(
-                    children: widget.rideOffer.requestedUserIds.entries.map((entry) {
+                    children:
+                        widget.rideOffer.requestedUserIds.entries.map((entry) {
                       String userId = entry.key;
                       RequestedOfferStatus status = entry.value;
                       return Row(
@@ -129,7 +137,10 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                         children: [
                           Text(userId.split('@')[0]),
                           Row(
-                            children: [Text('${describeEnum(status)}'), Utils.requestStatusToIcon(status)],
+                            children: [
+                              Text('${describeEnum(status)}'),
+                              Utils.requestStatusToIcon(status)
+                            ],
                           ),
                           ElevatedButton(
                             onPressed: () {
@@ -138,7 +149,8 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                                   isRequesting = true;
                                 });
                                 widget.userState.currentUser!
-                                    .acceptRideRequest(widget.rideOffer.id, userId)
+                                    .acceptRideRequest(
+                                        widget.rideOffer.id, userId)
                                     .then((err) => {
                                           setState(() {
                                             isRequesting = false;
@@ -146,22 +158,30 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                                           if (err == null)
                                             {
                                               setState(() {
-                                                widget.rideOffer.requestedUserIds[userId] =
-                                                    RequestedOfferStatus.ACCEPTED;
+                                                widget.rideOffer
+                                                            .requestedUserIds[
+                                                        userId] =
+                                                    RequestedOfferStatus
+                                                        .ACCEPTED;
                                               }),
-                                              ScaffoldMessenger.of(context).showSnackBar(
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
                                                 const SnackBar(
-                                                  content: Text('Ride request accepted!'),
-                                                  duration: Duration(seconds: 1),
+                                                  content: Text(
+                                                      'Ride request accepted!'),
+                                                  duration:
+                                                      Duration(seconds: 1),
                                                 ),
                                               ),
                                             }
                                           else
                                             {
-                                              ScaffoldMessenger.of(context).showSnackBar(
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
                                                 SnackBar(
                                                   content: Text('Error: $err'),
-                                                  duration: const Duration(seconds: 2),
+                                                  duration: const Duration(
+                                                      seconds: 2),
                                                 ),
                                               ),
                                             }
@@ -169,7 +189,8 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Ride request already accepted!'),
+                                    content:
+                                        Text('Ride request already accepted!'),
                                     duration: Duration(seconds: 1),
                                   ),
                                 );
@@ -187,7 +208,8 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                                   isRequesting = true;
                                 });
                                 widget.userState.currentUser!
-                                    .rejectRideRequest(widget.rideOffer.id, userId)
+                                    .rejectRideRequest(
+                                        widget.rideOffer.id, userId)
                                     .then((err) => {
                                           setState(() {
                                             isRequesting = false;
@@ -195,22 +217,30 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                                           if (err == null)
                                             {
                                               setState(() {
-                                                widget.rideOffer.requestedUserIds[userId] =
-                                                    RequestedOfferStatus.REJECTED;
+                                                widget.rideOffer
+                                                            .requestedUserIds[
+                                                        userId] =
+                                                    RequestedOfferStatus
+                                                        .REJECTED;
                                               }),
-                                              ScaffoldMessenger.of(context).showSnackBar(
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
                                                 const SnackBar(
-                                                  content: Text('Ride request rejected!'),
-                                                  duration: Duration(seconds: 1),
+                                                  content: Text(
+                                                      'Ride request rejected!'),
+                                                  duration:
+                                                      Duration(seconds: 1),
                                                 ),
                                               ),
                                             }
                                           else
                                             {
-                                              ScaffoldMessenger.of(context).showSnackBar(
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
                                                 SnackBar(
                                                   content: Text('Error: $err'),
-                                                  duration: const Duration(seconds: 2),
+                                                  duration: const Duration(
+                                                      seconds: 2),
                                                 ),
                                               ),
                                             }
@@ -218,7 +248,8 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Ride request already rejected!'),
+                                    content:
+                                        Text('Ride request already rejected!'),
                                     duration: Duration(seconds: 1),
                                   ),
                                 );
@@ -239,7 +270,8 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
             const SizedBox(height: 32.0),
             Center(
               child: !isRequesting
-                  ? buildRideOfferActions(context, widget.userState, currentUser)
+                  ? buildRideOfferActions(
+                      context, widget.userState, currentUser)
                   : const CircularProgressIndicator(),
             )
           ],
@@ -248,23 +280,26 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
     );
   }
 
-  Widget buildMyRideOfferActions(BuildContext context, UserState userState, UserModel currentUser) {
+  Widget buildMyRideOfferActions(
+      BuildContext context, UserState userState, UserModel currentUser) {
     return ElevatedButton(
       onPressed: () {
         setState(() {
           isRequesting = true;
         });
-        FirebaseFunctions.deleteUserRideOfferByOfferId(currentUser, widget.rideOffer.id).then((value) => {
-              setState(() {
-                isRequesting = false;
-              }),
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Ride offer deleted!'),
-                  duration: Duration(seconds: 1),
-                ),
-              )
-            });
+        FirebaseFunctions.deleteUserRideOfferByOfferId(
+                currentUser, widget.rideOffer.id)
+            .then((value) => {
+                  setState(() {
+                    isRequesting = false;
+                  }),
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Ride offer deleted!'),
+                      duration: Duration(seconds: 1),
+                    ),
+                  )
+                });
         Navigator.of(context).pop();
         refreshOffers();
       },
@@ -281,39 +316,44 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
         setState(() {
           isRequesting = true;
         });
-        currentUser.requestChatWithUser(widget.userState, driverUser!).then((chatRoom) => {
-              setState(() {
-                isRequesting = false;
-              }),
-              if (chatRoom != null)
-                {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ChatScreen(
-                        userState: widget.userState,
-                        room: chatRoom,
-                      ),
-                    ),
-                  )
-                }
-              else
-                {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Chat request failed!"),
-                      duration: Duration(seconds: 2),
-                    ),
-                  )
-                }
-            });
+        currentUser
+            .requestChatWithUser(widget.userState, driverUser!)
+            .then((chatRoom) => {
+                  setState(() {
+                    isRequesting = false;
+                  }),
+                  if (chatRoom != null)
+                    {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ChatScreen(
+                            userState: widget.userState,
+                            room: chatRoom,
+                          ),
+                        ),
+                      )
+                    }
+                  else
+                    {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Chat request failed!"),
+                          duration: Duration(seconds: 2),
+                        ),
+                      )
+                    }
+                });
       },
       child: const Text('Chat'),
     );
   }
 
-  Widget buildOtherRideOfferActions(BuildContext context, UserState userState, UserModel currentUser) {
-    final requestedOfferStatus = widget.rideOffer.requestedUserIds[currentUser.email]!;
+  Widget buildOtherRideOfferActions(
+      BuildContext context, UserState userState, UserModel currentUser) {
+    final requestedOfferStatus =
+        widget.rideOffer.requestedUserIds[currentUser.email] ??
+            RequestedOfferStatus.REQUESTED;
     return currentUser.requestedOfferIds.contains(widget.rideOffer.id)
         ? Column(
             children: [
@@ -330,29 +370,32 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                     setState(() {
                       isRequesting = true;
                     });
-                    currentUser.withdrawRequestRide(userState, widget.rideOffer.id).then((err) => {
-                          setState(() {
-                            isRequesting = false;
-                          }),
-                          if (err == null)
-                            {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Ride request withdrawn!'),
-                                  duration: Duration(seconds: 1),
-                                ),
-                              ),
-                            }
-                          else
-                            {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("Ride request withdraw failed! $err"),
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              )
-                            },
-                        });
+                    currentUser
+                        .withdrawRequestRide(userState, widget.rideOffer.id)
+                        .then((err) => {
+                              setState(() {
+                                isRequesting = false;
+                              }),
+                              if (err == null)
+                                {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Ride request withdrawn!'),
+                                      duration: Duration(seconds: 1),
+                                    ),
+                                  ),
+                                }
+                              else
+                                {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                          "Ride request withdraw failed! $err"),
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  )
+                                },
+                            });
                     refreshOffers();
                   },
                   child: const Text('Withdraw Request')),
@@ -367,29 +410,31 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
                   setState(() {
                     isRequesting = true;
                   });
-                  currentUser.requestRide(userState, widget.rideOffer).then((err) => {
-                        setState(() {
-                          isRequesting = false;
-                        }),
-                        if (err == null)
-                          {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Ride request sent!'),
-                                duration: Duration(seconds: 1),
-                              ),
-                            ),
-                          }
-                        else
-                          {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Ride request failed! $err"),
-                                duration: const Duration(seconds: 2),
-                              ),
-                            )
-                          }
-                      });
+                  currentUser
+                      .requestRide(userState, widget.rideOffer)
+                      .then((err) => {
+                            setState(() {
+                              isRequesting = false;
+                            }),
+                            if (err == null)
+                              {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Ride request sent!'),
+                                    duration: Duration(seconds: 1),
+                                  ),
+                                ),
+                              }
+                            else
+                              {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text("Ride request failed! $err"),
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                )
+                              }
+                          });
                   refreshOffers();
                 },
                 child: const Text('Request Ride'),
@@ -398,7 +443,8 @@ class RideOfferDetailScreenState extends State<RideOfferDetailScreen> {
           );
   }
 
-  Widget buildRideOfferActions(BuildContext context, UserState userState, UserModel currentUser) {
+  Widget buildRideOfferActions(
+      BuildContext context, UserState userState, UserModel currentUser) {
     return currentUser.email != widget.rideOffer.driverId
         ? buildOtherRideOfferActions(context, userState, currentUser)
         : buildMyRideOfferActions(context, userState, currentUser);

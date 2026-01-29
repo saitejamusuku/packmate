@@ -3,7 +3,6 @@ import 'package:corider/widgets/address_search.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:uuid/uuid.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:tuple/tuple.dart';
 
 class AddressSearchScreen extends StatefulWidget {
@@ -15,11 +14,14 @@ class AddressSearchScreen extends StatefulWidget {
 
 class _AddressSearchScreenState extends State<AddressSearchScreen> {
   final _controller = TextEditingController();
+  bool _hasAddress = false;
   String _streetNumber = '';
   String _street = '';
   String _city = '';
   String _province = '';
   String _postalCode = '';
+  double? _latitude;
+  double? _longitude;
   bool _isSaveLoading = false;
 
   @override
@@ -57,11 +59,14 @@ class _AddressSearchScreenState extends State<AddressSearchScreen> {
                           .getPlaceDetailFromId(result.placeId);
                       setState(() {
                         _controller.text = result.description;
-                        _streetNumber = placeDetails.streetNumber!;
-                        _street = placeDetails.street!;
-                        _city = placeDetails.city!;
-                        _province = placeDetails.province!;
-                        _postalCode = placeDetails.postalCode!;
+                        _hasAddress = (_controller.text.trim().isNotEmpty);
+                        _streetNumber = placeDetails.streetNumber ?? '';
+                        _street = placeDetails.street ?? '';
+                        _city = placeDetails.city ?? '';
+                        _province = placeDetails.province ?? '';
+                        _postalCode = placeDetails.postalCode ?? '';
+                        _latitude = placeDetails.latitude;
+                        _longitude = placeDetails.longitude;
                       });
                     }
                   },
@@ -85,21 +90,45 @@ class _AddressSearchScreenState extends State<AddressSearchScreen> {
                 child: _isSaveLoading
                     ? const CircularProgressIndicator()
                     : ElevatedButton(
-                        onPressed: () async {
-                          setState(() {
-                            _isSaveLoading = true;
-                          });
-                          List<Location> locations =
-                              await locationFromAddress(_controller.text);
-                          final Tuple2<String, LatLng> text2location = Tuple2(
-                              _controller.text,
-                              LatLng(locations.first.latitude,
-                                  locations.first.longitude));
-                          setState(() {
-                            _isSaveLoading = false;
-                          });
-                          Navigator.pop(context, text2location);
-                        },
+                        onPressed: !_hasAddress
+                            ? null
+                            : () async {
+                                setState(() {
+                                  _isSaveLoading = true;
+                                });
+                                try {
+                                  if (_latitude != null && _longitude != null) {
+                                    final Tuple2<String, LatLng> text2location =
+                                        Tuple2(_controller.text,
+                                            LatLng(_latitude!, _longitude!));
+                                    setState(() {
+                                      _isSaveLoading = false;
+                                    });
+                                    Navigator.pop(context, text2location);
+                                  } else {
+                                    setState(() {
+                                      _isSaveLoading = false;
+                                    });
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                            'Coordinates not available for this address.'),
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                  }
+                                } catch (e) {
+                                  setState(() {
+                                    _isSaveLoading = false;
+                                  });
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Error: ${e.toString()}'),
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                }
+                              },
                         child: const Text('Save'),
                       ),
               ),
